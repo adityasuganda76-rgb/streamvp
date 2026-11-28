@@ -1,12 +1,8 @@
-// Ganti dengan kredensial Supabase asli milikmu
-const SUPABASE_URL = "https://zwtgqzbjvbyunmxtvmsa.supabase.co"; 
-const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inp3dGdsemJqdmJ5dW5teHR2bXNhIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NDAwMDAwMDAsImV4cCI6MjA1MDAwMDAwMH0.xxxx"; // Pakai anon key milikmu
-
 // PIN rahasia untuk masuk ke halaman admin kamu
 const ADMIN_PIN_RAHASIA = "123456"; 
 
 export async function onRequest(context) {
-  const { request } = context;
+  const { request, env } = context;
   const url = new URL(request.url);
   
   // Ambil PIN dari header atau parameter untuk validasi admin
@@ -19,28 +15,34 @@ export async function onRequest(context) {
     });
   }
 
-  // --- OPSI 1: JIKA MENERIMA REQUEST GET (AMBIL SEMUA USER) ---
+  // Ambil binding database D1 milik Arlyn
+  const db = env.DB;
+  if (!db) {
+    return new Response(JSON.stringify({ error: "Environment variable 'DB' (Cloudflare D1) tidak ditemukan!" }), { 
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
+  }
+
+  // --- OPSI 1: JIKA MENERIMA REQUEST GET (AMBIL SEMUA USER DARI D1) ---
   if (request.method === "GET") {
     try {
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/users?select=*&order=created_at.desc`, {
-        method: "GET",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`
-        }
-      });
-
-      const data = await response.json();
-      return new Response(JSON.stringify(data), {
+      // Mengambil data user dari tabel 'users' di D1 kamu, diurutkan dari yang terbaru
+      const { results } = await db.prepare("SELECT username, subUntil FROM users ORDER BY rowid DESC").all();
+      
+      return new Response(JSON.stringify(results), {
         status: 200,
         headers: { "Content-Type": "application/json" }
       });
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+      return new Response(JSON.stringify({ error: err.message }), { 
+        status: 500,
+        headers: { "Content-Type": "application/json" }
+      });
     }
   }
 
-  // --- OPSI 2: JIKA MENERIMA REQUEST POST (UPDATE MASA AKTIF USER) ---
+  // --- OPSI 2: JIKA MENERIMA REQUEST POST (UPDATE MASA AKTIF USER DI D1) ---
   if (request.method === "POST") {
     try {
       const body = await request.json();
@@ -50,26 +52,22 @@ export async function onRequest(context) {
         return new Response(JSON.stringify({ error: "Data kurang lengkap." }), { status: 400 });
       }
 
-      // Update kolom subUntil di database Supabase berdasarkan username
-      const response = await fetch(`${SUPABASE_URL}/rest/v1/users?username=eq.${username}`, {
-        method: "PATCH",
-        headers: {
-          "apikey": SUPABASE_KEY,
-          "Authorization": `Bearer ${SUPABASE_KEY}`,
-          "Content-Type": "application/json",
-          "Prefer": "return=representation"
-        },
-        body: JSON.stringify({ subUntil: new_sub_until })
-      });
+      // Update kolom subUntil di database D1 berdasarkan username
+      const info = await db.prepare("UPDATE users SET subUntil = ? WHERE username = ?")
+                          .bind(new_sub_until, username)
+                          .run();
 
-      if (!response.ok) throw new Error("Gagal memperbarui database Supabase");
+      if (!info.success) throw new Error("Gagal mengeksekusi query UPDATE di D1");
 
       return new Response(JSON.stringify({ success: true, message: `Masa aktif ${username} berhasil diperbarui!` }), {
         status: 200,
         headers: { "Content-Type": "application/json" }
       });
     } catch (err) {
-      return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+      return new Response(JSON.stringify({ error: err.message }), { 
+        status: 500,
+        headers: { "Content-Type": "application/json" }
+      });
     }
   }
 
