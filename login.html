@@ -3,34 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login - Streaming Premium</title>
+    <title>Masuk - STREAMINGKU</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #141414;
+            color: white;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .auth-container {
+            background: #000;
+            width: 100%;
+            max-width: 400px;
+            padding: 40px;
+            border-radius: 10px;
+            box-sizing: border-box;
+            border: 1px solid #333;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+            margin: 20px;
+            text-align: center;
+        }
+
+        .auth-container h1 {
+            color: #e50914;
+            margin: 0 0 10px 0;
+            font-size: 28px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .auth-container p {
+            font-size: 14px;
+            color: #aaa;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            text-align: left;
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            color: #ccc;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: #333;
+            border: 1px solid #444;
+            border-radius: 6px;
+            color: white;
+            font-size: 15px;
+            box-sizing: border-box;
+            transition: 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #e50914;
+            background: #444;
+        }
+
+        .btn-auth {
+            background: #e50914;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 14px;
+            font-size: 16px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 4px 10px rgba(229,9,20,0.3);
+            transition: 0.2s;
+        }
+
+        .btn-auth:active {
+            transform: scale(0.98);
+        }
+
+        .auth-footer {
+            margin-top: 25px;
+            font-size: 14px;
+            color: #aaa;
+        }
+
+        .auth-footer a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .auth-footer a:hover {
+            text-decoration: underline;
+            color: #e50914;
+        }
+    </style>
 </head>
 <body>
+
     <div class="auth-container">
-        <h2>Masuk Akun</h2>
-        <p>Silakan masuk untuk melanjutkan menonton</p>
+        <h1>STREAMINGKU</h1>
+        <p>Masuk untuk melanjutkan tontonan premium kamu</p>
         
         <form id="loginForm">
             <div class="form-group">
                 <label for="username">Username</label>
-                <input type="text" id="username" required placeholder="Masukkan username">
+                <input type="text" id="username" placeholder="Masukkan username kamu" required autocomplete="off">
             </div>
             
             <div class="form-group">
                 <label for="password">Password</label>
-                <input type="password" id="password" required placeholder="Masukkan password">
+                <input type="password" id="password" placeholder="Masukkan password" required>
             </div>
             
-            <button type="submit">Masuk</button>
+            <button type="submit" class="btn-auth">Masuk Sekarang</button>
         </form>
         
-        <p>Belum punya akun? <a href="register.html">Daftar di sini</a></p>
+        <div class="auth-footer">
+            Belum punya akun? <a href="/register">Daftar di sini</a>
+        </div>
     </div>
 
     <script>
+        // SCRIPT LOGIN PUNYA KAMU SEBELUMNYA
         document.getElementById('loginForm').addEventListener('submit', async (e) => {
             e.preventDefault();
-            
             const username = document.getElementById('username').value;
             const password = document.getElementById('password').value;
 
@@ -40,23 +150,18 @@
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ username, password })
                 });
-
+                
                 const data = await response.json();
-
                 if (response.ok) {
-                    alert(data.message);
-                    
-                    // Simpan data login user ke Session Storage browser agar tidak hilang saat pindah halaman
                     sessionStorage.setItem('isLoggedIn', 'true');
-                    sessionStorage.setItem('username', data.user.username);
-                    sessionStorage.setItem('subUntil', data.user.subscription_until || 'expired');
-
-                    // Lempar user ke halaman utama streaming (dashboard.html)
+                    sessionStorage.setItem('username', data.username);
+                    sessionStorage.setItem('subUntil', data.subscription_until);
+                    
                     window.location.href = '/dashboard';
                 } else {
-                    alert('Gagal: ' + data.error);
+                    alert(data.error || 'Login gagal.');
                 }
-            } catch (error) {
+            } catch (err) {
                 alert('Terjadi kesalahan jaringan.');
             }
         });
