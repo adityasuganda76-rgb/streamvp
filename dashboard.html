@@ -97,12 +97,37 @@
         
         .video-card:active { transform: scale(0.95); } /* Efek tekan di HP */
 
+        /* 🛠️ WADAH THUMBNAIL BARU: Mengunci posisi Badge agar presisi menempel di atas gambar */
+        .video-card-thumb-wrapper {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+            overflow: hidden;
+        }
+
         .video-thumbnail { 
             width: 100%; 
-            aspect-ratio: 16/9; 
-            background: #000; 
+            height: 100%;
             object-fit: cover; 
             display: block; 
+        }
+
+        /* 🛠️ BADGE NEW MERAH ALA NETFLIX PREMIUM */
+        .badge-new {
+            position: absolute;
+            top: 6px;
+            left: 6px;
+            background: #e50914; 
+            color: white;
+            font-size: 10px;
+            font-weight: bold;
+            padding: 3px 6px;
+            border-radius: 3px;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.6);
+            z-index: 10;
+            text-transform: uppercase;
         }
 
         .video-info { padding: 8px; text-align: center; }
@@ -115,7 +140,7 @@
         .btn-pkg:active { transform: scale(0.98); }
         .btn-pkg span { font-size: 13px; background: rgba(0,0,0,0.4); padding: 4px 8px; border-radius: 4px; }
 
-        /* 🎨 GAYA MODAL POP-UP KASIR MULTI-METODE */
+        /* GAYA MODAL POP-UP KASIR MULTI-METODE */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .modal-content { background: #fff; color: #000; width: 100%; max-width: 400px; border-radius: 15px; padding: 20px; text-align: center; position: relative; animation: fadeIn 0.3s ease; max-height: 90vh; overflow-y: auto; }
         .close-modal { position: absolute; top: 10px; right: 15px; font-size: 26px; cursor: pointer; color: #888; font-weight: bold; }
@@ -322,6 +347,7 @@
         async function loadBunnyVideos() {
             try {
                 const token = sessionStorage.getItem('sessionToken'); 
+                
                 const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
                 const videos = await response.json();
                 
@@ -343,16 +369,34 @@
                     const detik = (video.length || 0) % 60;
                     const durasi = `${menit}:${detik < 10 ? '0' : ''}${detik}`;
 
+                    // 🛠️ LOGIKA OTOMATIS PENENTU LABEL "NEW" (BATAS AGAR 3 HARI HILANG SENDIRI)
+                    let komponenBadgeNew = '';
+                    if (video.dateCreated) {
+                        const tanggalUpload = new Date(video.dateCreated).getTime();
+                        const tanggalSekarang = Date.now();
+                        const batasTigaHari = 3 * 24 * 60 * 60 * 1000; // Hitungan milidetik dalam 3 hari
+
+                        // Jika umur video lebih muda dari 3 hari, tampilkan komponen badge
+                        if (tanggalSekarang - tanggalUpload < batasTigaHari) {
+                            komponenBadgeNew = `<span class="badge-new">NEW</span>`;
+                        }
+                    }
+
                     const card = document.createElement('div');
                     card.className = 'video-card';
+                    
                     card.onclick = () => {
                         playVideo(video.guid);
                     };
                     
                     const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
 
+                    // 🛠️ STRUKTUR DIUBAH DIKIT BIAR BADGE MERAH MENGUNCI SEMPURNA DI KARTU
                     card.innerHTML = `
-                        <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
+                        <div class="video-card-thumb-wrapper">
+                            ${komponenBadgeNew}
+                            <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
+                        </div>
                         <div class="video-info">
                             <p class="video-meta">⏱️ ${durasi}</p>
                         </div>
