@@ -1,49 +1,59 @@
-export async function onRequest(context) {
-  const { request, env } = context;
-
-  if (request.method !== "POST") {
-    return new Response("Method not allowed", { status: 405 });
-  }
+export async function onRequestPost(context) {
+  const { env, request } = context;
 
   try {
-    const db = env.DB;
+    // 1. Ambil data username dan password dari form login
     const { username, password } = await request.json();
 
     if (!username || !password) {
-      return new Response(JSON.stringify({ error: "Username dan Password wajib diisi!" }), { status: 400 });
+      return new Response(JSON.stringify({ error: "Username dan password wajib diisi!" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    // Ambil data user dari D1
-    const user = await db.prepare("SELECT username, password, subscription_until FROM users WHERE username = ?")
-                         .bind(username)
-                         .first();
+    const db = env.DB;
 
+    // 2. Cari user di database berdasarkan username
+    const user = await db.prepare(
+      "SELECT * FROM users WHERE username = ?"
+    ).bind(username).first();
+
+    // 3. Jika user tidak ditemukan atau password salah
     if (!user || user.password !== password) {
-      return new Response(JSON.stringify({ error: "Username atau Password salah!" }), { status: 401 });
+      return new Response(JSON.stringify({ error: "Username atau password salah!" }), {
+        status: 401,
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    // 🔥 ANTI-SHARING: Generate Token Sesi Unik Baru menggunakan Crypto API Cloudflare
+    // 🔥 ANTI-SHARING: Generate Token Sesi Unik Baru menggunakan Web Crypto API bawaan Cloudflare
     const uuid = crypto.randomUUID(); 
     const sessionToken = `STRM-SESI-${uuid}`;
 
-    // Simpan token baru ini ke database D1 (Menimpa token sesi perangkat lama jika ada)
+    // Simpan token baru ini ke database D1 (Otomatis menimpa token sesi perangkat lama)
     await db.prepare("UPDATE users SET session_token = ? WHERE username = ?")
               .bind(sessionToken, username)
               .run();
 
-    return new Response(JSON.stringify({
-      message: "Login Berhasil!",
+    // 4. Jika sukses login, kirim data user beserta status masa aktif dan session tokennya
+    return new Response(JSON.stringify({ 
+      message: "Login berhasil!",
       user: {
+        id: user.id,
         username: user.username,
-        subscription_until: user.subscription_until,
-        session_token: sessionToken // Kirim token ini agar disimpan di browser user
+        subscription_until: user.subscription_until, // Ini untuk dicek di halaman streaming nanti
+        session_token: sessionToken // <-- Kirim token ini agar bisa disimpan di sessionStorage browser user
       }
     }), {
       status: 200,
       headers: { "Content-Type": "application/json" }
     });
 
-  } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
+  } catch (error) {
+    return new Response(JSON.stringify({ error: error.message || "Terjadi kesalahan di server." }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    });
   }
 }
