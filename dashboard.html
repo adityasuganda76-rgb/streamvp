@@ -347,7 +347,7 @@
                     const card = document.createElement('div');
                     card.className = 'video-card';
                     
-                    // 🛠️ SUDAH DI-FIX: Perintah window.scrollTo otomatis ke atas dihapus total murni!
+                    // 🛠️ FIX UTAMA: Perintah scroll otomatis sudah dihapus bersih
                     card.onclick = () => {
                         playVideo(video.guid);
                     };
@@ -373,6 +373,7 @@
             player.src = `https://iframe.mediadelivery.net/embed/${LIBRARY_ID}/${videoId}?autoplay=true`;
         }
 
+        /* ⚠️ SUNTIKAN IMPLEMENTASI RULE 1 SI: Bersihkan menu penutup/Numbered Options di akhir */
         function logout() {
             sessionStorage.clear();
             window.location.href = '/login';
