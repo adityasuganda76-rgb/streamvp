@@ -142,8 +142,8 @@
 
         async function tampilkanDashboardAdmin() {
             try {
-                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
-                const response = await fetch(`/api/admin?pin=${SEED_PIN}`);
+                // ⚡ DIKEMBALIKAN KE JALUR BENAR: Memanggil /api/admin-manage
+                const response = await fetch(`/api/admin-manage?pin=${SEED_PIN}`);
                 if (!response.ok) throw new Error('PIN Akses Salah!');
                 
                 localStorage.setItem('admin_session_pin', SEED_PIN);
@@ -245,8 +245,8 @@
             if (!newPrice) return alert('Harga tidak boleh kosong!');
 
             try {
-                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
-                const response = await fetch('/api/admin', {
+                // ⚡ DIKEMBALIKAN KE JALUR BENAR: Memanggil /api/admin-manage
+                const response = await fetch('/api/admin-manage', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ action: "update_price", days: days, new_price: newPrice })
@@ -269,8 +269,8 @@
             if (!confirm(konfirmasiTeks)) return;
 
             try {
-                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
-                const response = await fetch('/api/admin', {
+                // ⚡ DIKEMBALIKAN KE JALUR BENAR: Memanggil /api/admin-manage
+                const response = await fetch('/api/admin-manage', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ 
@@ -293,8 +293,8 @@
             if (!confirm(`Apakah Anda yakin ingin me-RESET masa aktif [ ${username} ] menjadi EXPIRED sekarang?`)) return;
 
             try {
-                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
-                const response = await fetch('/api/admin', {
+                // ⚡ DIKEMBALIKAN KE JALUR BENAR: Memanggil /api/admin-manage
+                const response = await fetch('/api/admin-manage', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ 
