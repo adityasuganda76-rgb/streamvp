@@ -120,7 +120,7 @@
                     card.onclick = () => playVideo(video.guid, video.title);
                     
                     // URL Thumbnail otomatis dari server Bunny.net
-                    const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
+                    const thumbnailUrl = `https://video.bunny.net/library/${LIBRARY_ID}/videos/${video.guid}/thumbnail.jpg`;
 
                     card.innerHTML = `
                         <img class="video-thumbnail" src="${thumbnailUrl}" alt="${video.title}" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
