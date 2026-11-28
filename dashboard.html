@@ -60,6 +60,7 @@
             padding: 10px;
             text-align: center;
             color: #ccc;
+            transition: color 0.2s ease;
         }
 
         /* 4. AREA KATALOG (BISA DI-SCROLL) */
@@ -286,6 +287,7 @@
             overflow: hidden;
         }
         .member-card h4 { margin: 0 0 10px 0; font-size: 16px; color: #f1c40f; }
+        .member-card h4 { margin: 0 0 10px 0; font-size: 16px; color: #f1c40f; }
         .member-info-row { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; border-bottom: 1px dashed rgba(255,255,255,0.1); padding-bottom: 4px; }
         
         .btn-renew-premium { background: #e50914; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 13px; }
@@ -334,10 +336,12 @@
     <div id="premiumArea" style="display: none; flex-direction: column; flex: 1;">
         <div class="sticky-player-section">
             <div class="video-container">
+                <!-- ⚡ SINKRONISASI EVENT: Ditambahkan listener onload untuk memantau selesainya buffering video -->
                 <iframe id="bunnyPlayer" src="" 
                         style="border:0;position:absolute;top:0;left:0;height:100%;width:100%;" 
                         allow="accelerometer;gyroscope;encrypted-media;picture-in-picture;" 
-                        allowfullscreen="true">
+                        allowfullscreen="true"
+                        onload="videoSelesaiMemuat()">
                 </iframe>
             </div>
             <p id="playingTitle">Selamat menonton 🍿</p>
@@ -348,6 +352,7 @@
                 ✅ Premium Aktif sampai: <span id="dateDisplay"></span>
             </p>
 
+            <!-- 🔍 SEARCH BAR & FILTER TOMBOL KATEGORI -->
             <div class="search-filter-wrapper">
                 <div class="search-box-container">
                     <input type="text" id="searchVideoInput" class="search-input" placeholder="🔍 Cari judul video premium..." oninput="jalankanFilterKatalog(true)">
@@ -364,6 +369,7 @@
                 <p style="color: #aaa;">Sedang mengambil daftar video...</p>
             </div>
 
+            <!-- 🎛️ STRUKTUR NAVIGASI STRIP HALAMAN -->
             <div id="paginationArea" class="pagination-container"></div>
         </div>
     </div>
@@ -387,6 +393,7 @@
         </div>
     </div>
 
+    <!-- 👤 MODAL PROFIL -->
     <div id="modalProfil" class="modal-overlay">
         <div class="modal-content">
             <span class="close-modal" onclick="tutupProfil()">&times;</span>
@@ -456,6 +463,7 @@
         </div>
     </div>
 
+    <!-- 📱 POP-UP BOX KASIR PEMBAYARAN -->
     <div id="modalBayar" class="modal-overlay">
         <div class="modal-content">
             <span class="close-modal" onclick="tutupBayar()">&times;</span>
@@ -505,7 +513,7 @@
         let halamanAktifGlobal = 1;
         const ITEM_PER_PAGE = 25;
 
-        // 🛠| ID FOLDER COLLECTION DARI IMAGE_EF4EB4.JPG
+        // 🛠️ ID FOLDER COLLECTION
         const FOLDER_ID_HIJAB   = "dfb7766d-0bd5-4f75-9601-c0549a1f4020";
         const FOLDER_ID_PELAJAR = "c7833291-eeca-47b4-bd1c-fdb0597e538d";
 
@@ -517,7 +525,7 @@
             window.location.href = '/login';
         } else {
             document.getElementById('userDisplay').innerText = username;
-            const sekarang = new Date().getTime();
+            const aerospaceTime = new Date().getTime();
             
             if (!subUntil || subUntil === 'expired' || subUntil === 'null') {
                 document.getElementById('expiredArea').style.display = 'block';
@@ -525,8 +533,8 @@
                 const formatTanggalDb = subUntil.replace(" ", "T");
                 const tanggalMasaAktif = new Date(formatTanggalDb).getTime();
                 
-                if (tanggalMasaAktif > sekarang) {
-                    sisaHariUser = Math.ceil((tanggalMasaAktif - sekarang) / (1000 * 60 * 60 * 24));
+                if (tanggalMasaAktif > aerospaceTime) {
+                    sisaHariUser = Math.ceil((tanggalMasaAktif - aerospaceTime) / (1000 * 60 * 60 * 24));
                     document.getElementById('premiumArea').style.display = 'flex';
                     document.getElementById('dateDisplay').innerText = new Date(formatTanggalDb).toLocaleString('id-ID');
                     loadBunnyVideos();
@@ -542,7 +550,7 @@
             const semuaTombol = document.querySelectorAll('.btn-cat-filter');
             semuaTombol.forEach(btn => btn.classList.remove('active'));
             document.getElementById(`cat-${namaKategori}`).classList.add('active');
-            jalankanFilterKatalog(true); // Reset ke halaman 1 jika ganti kategori
+            jalankanFilterKatalog(true); 
         }
 
         function jalankanFilterKatalog(resetKeHalamanSatu = false) {
@@ -556,7 +564,13 @@
 
             let videoTersaring = databaseVideosGlobal;
 
-            // 1. FILTER TOMBOL KATEGORI: Saring berbasis ID folder Hijab & Pelajar saja
+            if (sisaHariUser <= 3) {
+                videoTersaring = databaseVideosGlobal.filter(video => {
+                    const tags = video.tags ? video.tags.toLowerCase() : '';
+                    return tags.includes('hemat') || tags === ''; 
+                });
+            }
+
             if (kategoriAktifGlobal !== 'semua') {
                 videoTersaring = videoTersaring.filter(video => {
                     const idFolderVideo = String(video.collectionId);
@@ -566,7 +580,6 @@
                 });
             }
 
-            // 2. FILTER SEARCH TEXT: Saring real-time ketikan kata kunci judul
             if (kataKunciSari !== '') {
                 videoTersaring = videoTersaring.filter(video => {
                     const judulKecil = (video.title || '').toLowerCase();
@@ -580,7 +593,6 @@
                 return;
             }
 
-            // ✂️ LOGIKA MEMOTONG ARRAY VIDEO (PAGINATION 25 ITEM)
             const totalDataTersaring = videoTersaring.length;
             const totalHalaman = Math.ceil(totalDataTersaring / ITEM_PER_PAGE);
             
@@ -629,7 +641,6 @@
                 container.appendChild(card);
             });
 
-            // RENDER TOMBOL PAGINATION DI BAWAH KATALOG
             buatTombolNavigasiHalaman(totalHalaman);
         }
 
@@ -637,9 +648,8 @@
             const areaPaginasi = document.getElementById('paginationArea');
             areaPaginasi.innerHTML = '';
 
-            if (totalHalaman <= 1) return; // Jika cuma 1 halaman, sembunyikan navigasi
+            if (totalHalaman <= 1) return;
 
-            // Tombol Back (Sebelumnya)
             const btnPrev = document.createElement('button');
             btnPrev.className = 'btn-page-nav';
             btnPrev.innerText = '⬅️ Prev';
@@ -647,7 +657,6 @@
             btnPrev.onclick = () => { halamanAktifGlobal--; jalankanFilterKatalog(); scrollKeKatalogAtas(); };
             areaPaginasi.appendChild(btnPrev);
 
-            // Daftar Angka Halaman
             for (let i = 1; i <= totalHalaman; i++) {
                 const btnNum = document.createElement('button');
                 btnNum.className = i === halamanAktifGlobal ? 'btn-page-number active' : 'btn-page-number';
@@ -656,7 +665,6 @@
                 areaPaginasi.appendChild(btnNum);
             }
 
-            // Tombol Next (Berikutnya)
             const btnNext = document.createElement('button');
             btnNext.className = 'btn-page-nav';
             btnNext.innerText = 'Next ➡️';
@@ -697,10 +705,24 @@
             }
         }
 
+        // ⚡ EVENT DISINKRONKAN: Pas video diklik, frontend merespons instan mengubah text pemutar jadi memuat data!
         function playVideo(videoId) {
-            document.getElementById('playingTitle').innerText = "Selamat menonton 🍿";
+            const titleBox = document.getElementById('playingTitle');
+            titleBox.style.color = '#f1c40f'; // Ubah warna jadi kuning biar estetik pas loading
+            titleBox.innerText = "⏳ Sedang memuat video premium..."; 
+            
             const player = document.getElementById('bunnyPlayer');
             player.src = `https://iframe.mediadelivery.net/embed/${LIBRARY_ID}/${videoId}?autoplay=true`;
+        }
+
+        // ⚡ EVENT DISINKRONKAN: Fungsi penangkap otomatis pas iframe Bunny net beres buffering data
+        function videoSelesaiMemuat() {
+            const titleBox = document.getElementById('playingTitle');
+            // Cegah teks berubah di awal booting web pas src iframe masih kosong polosan
+            if (document.getElementById('bunnyPlayer').src !== window.location.href && document.getElementById('bunnyPlayer').src !== "") {
+                titleBox.style.color = '#ccc'; // Kembalikan ke warna abu-abu normal
+                titleBox.innerText = "Selamat menonton 🍿";
+            }
         }
 
         // ================= MODAL PROFILE CONTROLLERS =================
@@ -788,6 +810,14 @@
             jalankanFilterKatalog();
         }
 
+        document.addEventListener("DOMContentLoaded", () => {
+            // Memastikan event onload iframe terpantau aman sejak awal inisialisasi script halaman
+            const playerIframe = document.getElementById('bunnyPlayer');
+            if (playerIframe && playerIframe.complete) {
+                videoSelesaiMemuat();
+            }
+        });
+
         function renderSavedVideosArea() {
             const box = document.getElementById('savedVideosList'); box.innerHTML = '';
             const list = ambilDaftarSimpan();
@@ -817,7 +847,7 @@
             const tQris = document.getElementById('tabQris'); const tDana = document.getElementById('tabDana');
             const kQris = document.getElementById('kontenQris'); const kDana = document.getElementById('kontenDana');
             if (metode === 'qris') { tQris.classList.add('active'); tDana.classList.remove('active'); kQris.classList.add('active'); kDana.classList.remove('active'); }
-            else { tDana.classList.add('active'); tQris.classList.remove('active'); kDana.classList.add('active'); kQris.classList.remove('active'); }
+            else { tDana.classList.add('active'); tQris.classList.remove('active'); kDana.classList.add('active'); kQuick.classList.remove('active'); }
             updateLinkWhatsApp();
         }
 
