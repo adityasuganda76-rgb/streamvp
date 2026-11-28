@@ -142,7 +142,8 @@
 
         async function tampilkanDashboardAdmin() {
             try {
-                const response = await fetch(`/api/admin-manage?pin=${SEED_PIN}`);
+                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
+                const response = await fetch(`/api/admin?pin=${SEED_PIN}`);
                 if (!response.ok) throw new Error('PIN Akses Salah!');
                 
                 localStorage.setItem('admin_session_pin', SEED_PIN);
@@ -213,13 +214,11 @@
                     badgeClass = "status-active";
                 }
 
-                // ⚡ BARU: Interseptor teks badge status jika user terdaftar permanen tahun 2099
                 if (user.subUntil && user.subUntil.includes("2099")) {
                     statusText = "💎 PERMANEN";
                     badgeClass = "status-active";
                 }
 
-                // ⚡ BARU: Modifikasi teks cetak tanggal kadaluwarsa kolom tabel khusus permanen
                 const tampilTanggal = user.subUntil && user.subUntil.includes("2099")
                     ? "💎 AKTIF SELAMANYA"
                     : (user.subUntil ? new Date(formatTanggalDb).toLocaleString('id-ID') : 'Belum Set');
@@ -246,7 +245,8 @@
             if (!newPrice) return alert('Harga tidak boleh kosong!');
 
             try {
-                const response = await fetch('/api/admin-manage', {
+                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
+                const response = await fetch('/api/admin', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ action: "update_price", days: days, new_price: newPrice })
@@ -269,7 +269,8 @@
             if (!confirm(konfirmasiTeks)) return;
 
             try {
-                const response = await fetch('/api/admin-manage', {
+                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
+                const response = await fetch('/api/admin', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ 
@@ -292,7 +293,8 @@
             if (!confirm(`Apakah Anda yakin ingin me-RESET masa aktif [ ${username} ] menjadi EXPIRED sekarang?`)) return;
 
             try {
-                const response = await fetch('/api/admin-manage', {
+                // ⚡ FIX SINKRONISASI JALUR: Diubah mengarah ke /api/admin
+                const response = await fetch('/api/admin', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-Admin-PIN': SEED_PIN },
                     body: JSON.stringify({ 
