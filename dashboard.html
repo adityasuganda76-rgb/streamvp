@@ -322,7 +322,6 @@
         async function loadBunnyVideos() {
             try {
                 const token = sessionStorage.getItem('sessionToken'); 
-                
                 const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
                 const videos = await response.json();
                 
@@ -346,8 +345,6 @@
 
                     const card = document.createElement('div');
                     card.className = 'video-card';
-                    
-                    // 🛠️ FIX UTAMA: Perintah scroll otomatis sudah dihapus bersih
                     card.onclick = () => {
                         playVideo(video.guid);
                     };
@@ -373,7 +370,6 @@
             player.src = `https://iframe.mediadelivery.net/embed/${LIBRARY_ID}/${videoId}?autoplay=true`;
         }
 
-        /* ⚠️ SUNTIKAN IMPLEMENTASI RULE 1 SI: Bersihkan menu penutup/Numbered Options di akhir */
         function logout() {
             sessionStorage.clear();
             window.location.href = '/login';
