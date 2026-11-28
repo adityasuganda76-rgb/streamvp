@@ -15,7 +15,7 @@
             overflow-x: hidden;
             display: flex;
             flex-direction: column;
-            height: 100vh; /* Kunci tinggi layar 100% */
+            height: 100vh;
         }
 
         /* 2. HEADER MINIMALIS */
@@ -42,7 +42,7 @@
             z-index: 100;
             position: sticky;
             top: 0;
-            border-bottom: 2px solid #e50914; /* Garis merah Netflix style */
+            border-bottom: 2px solid #e50914;
         }
 
         .video-container {
@@ -64,10 +64,10 @@
 
         /* 4. AREA KATALOG (BAGIAN BAWAH - BISA DI-SCROLL) */
         .scrollable-content {
-            flex: 1; /* Mengambil sisa layar */
-            overflow-y: auto; /* Aktifkan scroll di area ini saja */
+            flex: 1;
+            overflow-y: auto;
             padding: 15px;
-            padding-bottom: 30px; /* Jeda bawah agar tidak mentok */
+            padding-bottom: 30px;
         }
 
         .playlist-title {
@@ -97,7 +97,7 @@
             transition: 0.2s; 
         }
         
-        .video-card:active { transform: scale(0.95); } /* Efek tekan di HP */
+        .video-card:active { transform: scale(0.95); }
 
         .video-card-thumb-wrapper {
             position: relative;
@@ -140,18 +140,17 @@
         .btn-pkg:active { transform: scale(0.98); }
         .btn-pkg span { font-size: 13px; background: rgba(0,0,0,0.4); padding: 4px 8px; border-radius: 4px; }
 
-        /* 🎨 GAYA MODAL POP-UP KASIR MULTI-METODE & MODAL PROFIL */
+        /* GAYA MODAL POP-UP */
         .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); z-index: 9999; justify-content: center; align-items: center; padding: 20px; box-sizing: border-box; }
         .modal-content { background: #fff; color: #000; width: 100%; max-width: 400px; border-radius: 15px; padding: 20px; text-align: center; position: relative; animation: fadeIn 0.3s ease; max-height: 90vh; overflow-y: auto; }
         .close-modal { position: absolute; top: 10px; right: 15px; font-size: 26px; cursor: pointer; color: #888; font-weight: bold; }
         
-        /* Input Form di dalam Modal Profil */
+        /* Input Form Profil */
         .input-group { text-align: left; margin-bottom: 12px; }
         .input-group label { display: block; font-size: 12px; font-weight: bold; color: #333; margin-bottom: 4px; }
         .input-group input { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
         .btn-save-pw { background: #2ecc71; color: white; border: none; width: 100%; padding: 12px; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 10px; font-size: 14px; }
 
-        /* Navigasi Pilihan Metode (Tabs) */
         .payment-tabs { display: flex; background: #f1f2f6; border-radius: 8px; padding: 4px; margin: 15px 0 10px 0; }
         .tab-btn { flex: 1; border: none; background: none; padding: 10px; font-weight: bold; cursor: pointer; border-radius: 6px; font-size: 13px; transition: 0.2s; color: #555; }
         .tab-btn.active { background: #e50914; color: #fff; }
@@ -225,11 +224,11 @@
         </div>
     </div>
 
-    <!-- 👤 MODAL POP-UP EDIT PROFIL GANTI PASSWORD -->
+    <!-- MODAL PROFIL GANTI PASSWORD -->
     <div id="modalProfil" class="modal-overlay">
         <div class="modal-content">
             <span class="close-modal" onclick="tutupProfil()">&times;</span>
-            <h3 style="margin: 0 0 15px 0; font-size: 18px; color: #000;">🔐 Pengaturan Keamanan Akun</h3>
+            <h3 style="margin: 0 0 15px 0; font-size: 18px;">🔐 Pengaturan Keamanan Akun</h3>
             
             <div class="input-group">
                 <label>Username Anda:</label>
@@ -250,7 +249,7 @@
         </div>
     </div>
 
-    <!-- 📱 MODAL POP-UP KASIR PEMBAYARAN -->
+    <!-- MODAL POP-UP KASIR PEMBAYARAN -->
     <div id="modalBayar" class="modal-overlay">
         <div class="modal-content">
             <span class="close-modal" onclick="tutupBayar()">&times;</span>
@@ -311,9 +310,8 @@
                 const formatTanggalDb = subUntil.replace(" ", "T");
                 const tanggalMasaAktif = new Date(formatTanggalDb).getTime();
                 
-                if (tanggalMasaAktif > now = sekarang) {
+                if (tanggalMasaAktif > sekarang) {
                     sisaHariUser = Math.ceil((tanggalMasaAktif - sekarang) / (1000 * 60 * 60 * 24));
-                    
                     document.getElementById('premiumArea').style.display = 'flex';
                     document.getElementById('dateDisplay').innerText = new Date(formatTanggalDb).toLocaleString('id-ID');
                     loadBunnyVideos();
@@ -323,7 +321,7 @@
             }
         }
 
-        // ================= LOGIKA MODAL PROFIL GANTI PASSWORD =================
+        // ================= LOGIKA POP-UP PROFIL GANTI PASSWORD =================
         function bukaProfil() {
             document.getElementById('profileUsername').value = username;
             document.getElementById('oldPassword').value = '';
@@ -345,13 +343,7 @@
                 return;
             }
 
-            if (newPw.length < 4) {
-                alert('Password baru minimal harus 4 karakter!');
-                return;
-            }
-
             try {
-                // Tembak data password baru ke router backend Cloudflare Worker kamu
                 const response = await fetch('/api/change-password', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
@@ -366,7 +358,7 @@
                 const hasil = await response.json();
 
                 if (hasil.success) {
-                    alert('Selamat! Password berhasil diperbarui. Silakan gunakan password baru pada login berikutnya.');
+                    alert('Selamat! Password berhasil diperbarui.');
                     tutupProfil();
                 } else {
                     alert('Gagal ganti password: ' + hasil.message);
@@ -384,14 +376,12 @@
 
             document.getElementById('tampilHarga').innerText = "Rp " + hargaFinalGlobal.toLocaleString('id-ID');
             updateLinkWhatsApp();
-            
             gantiMetode('qris');
             document.getElementById('modalBayar').style.display = 'flex';
         }
 
         function gantiMetode(metode) {
             metodeTerpilih = metode;
-            
             const tabQris = document.getElementById('tabQris');
             const tabDana = document.getElementById('tabDana');
             const kontenQris = document.getElementById('kontenQris');
@@ -414,7 +404,6 @@
         function updateLinkWhatsApp() {
             const namaMetode = metodeTerpilih === 'qris' ? 'QRIS (E-Wallet)' : 'Transfer Langsung DANA';
             const templatePesan = `Halo Admin STREAMINGKU, saya sudah melakukan pembayaran Paket Premium ${detailHariGlobal} Hari sebesar Rp ${hargaFinalGlobal.toLocaleString('id-ID')} menggunakan metode [ ${namaMetode} ]. Mohon cek aplikasi mutasi dan aktifkan akun saya.\n\nDetail Akun:\n- Username: ${username}`;
-            
             document.getElementById('btnWA').href = `https://wa.me/${WA_ADMIN}?text=${encodeURIComponent(templatePesan)}`;
         }
 
@@ -435,7 +424,6 @@
         async function loadBunnyVideos() {
             try {
                 const token = sessionStorage.getItem('sessionToken'); 
-                
                 const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
                 const videos = await response.json();
                 
@@ -447,7 +435,6 @@
 
                 const container = document.getElementById('videoList');
                 container.innerHTML = ''; 
-                
                 if (videos.error) throw new Error(videos.error);
                 
                 let videoTersaring = videos;
@@ -479,10 +466,7 @@
 
                     const card = document.createElement('div');
                     card.className = 'video-card';
-                    
-                    card.onclick = () => {
-                        playVideo(video.guid);
-                    };
+                    card.onclick = () => { playVideo(video.guid); };
                     
                     const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
 
