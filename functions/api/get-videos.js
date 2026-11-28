@@ -1,45 +1,48 @@
-export async function onRequestGet(context) {
-  const { env } = context;
+export async function onRequest(context) {
+  const { request, env } = context;
+  const url = new URL(request.url);
+  const db = env.DB;
 
-  // Data Bunny.net milik Arlyn
-  const LIBRARY_ID = "680881"; 
-  // PAKAI API KEY UTAMA (YANG ATAS) BIAR LOLOS 401
-  const API_KEY = "9a5faa61-f848-47c9-9d03608118cd-7985-4fcc"; 
+  // Ambil data username & token yang dikirim oleh dashboard via Headers atau Query
+  const userClient = request.headers.get("X-Auth-User") || url.searchParams.get("user");
+  const tokenClient = request.headers.get("X-Auth-Token") || url.searchParams.get("token");
+
+  if (!userClient || !tokenClient) {
+    return new Response(JSON.stringify({ error: "Sesi tidak valid, silakan login ulang." }), { 
+      status: 401, 
+      headers: { "Content-Type": "application/json" }
+    });
+  }
 
   try {
-    const response = await fetch(`https://video.bunnycdn.com/library/${LIBRARY_ID}/videos?page=1&perPage=100`, {
-      method: 'GET',
-      headers: {
-        'accept': 'application/json',
-        'AccessKey': API_KEY
-      }
-    });
+    // 🔥 ANTI-SHARING: Ambil token valid terakhir yang tersimpan di database D1
+    const userDb = await db.prepare("SELECT session_token FROM users WHERE username = ?").bind(userClient).first();
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Bunny.net Error ${response.status}: ${errorText}`);
+    if (!userDb || userDb.session_token !== tokenClient) {
+      // Jika token di browser berbeda dengan token terakhir di D1, artinya akun sudah login di HP lain!
+      return new Response(JSON.stringify({ error: "KICK_USER", message: "Akun Anda terdeteksi sedang digunakan di perangkat lain!" }), { 
+        status: 403, 
+        headers: { "Content-Type": "application/json" }
+      });
     }
 
-    const data = await response.json();
-
-    return new Response(JSON.stringify(data.items || data), {
-      status: 200,
-      headers: { 
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache",
-        "Access-Control-Allow-Origin": "*",
-        "Access-Control-Allow-Methods": "GET"
-      }
+    // ---- KODE ASLI RESPONS VIDEO BUNNY.NET KAMU ----
+    // (Ganti bagian di bawah ini dengan kodingan fetch API Bunny.net asli milikmu jika berbeda)
+    const LIBRARY_ID = "680881";
+    const API_KEY = "48419cf5-bb26-4444-bc97b767ef26-95f2-4e94"; // Contoh key lama kamu
+    
+    const bunnyResponse = await fetch(`https://video.bunnycdn.com/library/${LIBRARY_ID}/videos?page=1&itemsPerPage=100&orderBy=date`, {
+      method: "GET",
+      headers: { "accept": "application/json", "AccessKey": API_KEY }
     });
 
-  } catch (error) {
-    return new Response(JSON.stringify({ error: error.message }), {
+    const data = await bunnyResponse.json();
+    return new Response(JSON.stringify(data.items || []), {
       status: 200,
-      headers: { 
-        "Content-Type": "application/json",
-        "Cache-Control": "no-cache",
-        "Access-Control-Allow-Origin": "*"
-      }
+      headers: { "Content-Type": "application/json" }
     });
+
+  } catch (err) {
+    return new Response(JSON.stringify({ error: err.message }), { status: 500 });
   }
 }
