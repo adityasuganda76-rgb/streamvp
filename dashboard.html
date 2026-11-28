@@ -206,7 +206,7 @@
             
             <div id="kontenQris" class="method-content active">
                 <p style="font-size: 12px; color: #666; margin: 5px 0;">Scan QRIS di bawah menggunakan Dana, OVO, GoPay, atau LinkAja</p>
-                <img src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=CONTOH_QRIS_ARLYN" class="qris-img" alt="QRIS Merchant">
+                <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEhrbb0v4NESqsTLGft7Qi24p9T7NTc759i7WD4tQoUb9quuz2wrHfI9NVsl3mXOG9I2FKhBgwITE9S5Mmj1kTRWZMO8yQE66opTWs8Gx_MkJLf137mo3_emk_7ahkIIZXG0mcKvmrYnKIr_b8Fc4l815tnO8p2u4qyj1NBeWa0QtukmtCXwk6zPsGg_hfQ/s825/photo_2026-06-11_20-45-17.jpg" class="qris-img" alt="QRIS Merchant">
             </div>
 
             <div id="kontenDana" class="method-content">
@@ -214,7 +214,7 @@
                 <div class="dana-account-box">
                     <span style="font-size: 11px; color: #7f8c8d; font-weight: bold;">NOMOR AKUN DANA (A.N ARLYN):</span>
                     <div class="dana-row">
-                        <span id="danaNumberText" class="dana-number">081234567890</span> <button class="btn-copy" onclick="salinNomorDana()">Salin</button>
+                        <span id="danaNumberText" class="dana-number">083138319827</span> <button class="btn-copy" onclick="salinNomorDana()">Salin</button>
                     </div>
                 </div>
             </div>
@@ -232,7 +232,7 @@
 
     <script>
         const LIBRARY_ID = "680881"; 
-        const WA_ADMIN = "6281234567890"; // ⚠️ GANTI JADI NOMOR WA KAMU (Wajib awali dengan 62)
+        const WA_ADMIN = "6283138319827"; // Kode negara 62 aman
         let metodeTerpilih = "qris";
         let detailHariGlobal = 0;
         let hargaFinalGlobal = 0;
@@ -253,7 +253,7 @@
                 const formatTanggalDb = subUntil.replace(" ", "T");
                 const tanggalMasaAktif = new Date(formatTanggalDb).getTime();
                 
-                if (tanggalMasaAktif > sekarang) {
+                if (tanggalMasaAktif > sewage) {
                     document.getElementById('premiumArea').style.display = 'flex';
                     document.getElementById('dateDisplay').innerText = new Date(formatTanggalDb).toLocaleString('id-ID');
                     loadBunnyVideos();
@@ -272,7 +272,6 @@
             document.getElementById('tampilHarga').innerText = "Rp " + hargaFinalGlobal.toLocaleString('id-ID');
             updateLinkWhatsApp();
             
-            // Set default tab balik ke QRIS setiap kali buka baru
             gantiMetode('qris');
             document.getElementById('modalBayar').style.display = 'flex';
         }
@@ -319,54 +318,56 @@
             document.getElementById('modalBayar').style.display = 'none';
         }
 
-        // ================= LOADING VIDEO BUNNY NET =================
-async function loadBunnyVideos() {
-    try {
-        const token = sessionStorage.getItem('sessionToken'); // Ambil token dari session
-        // Kirim token & user ke API untuk divalidasi anti-sharing
-        const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
-        const videos = await response.json();
+        // ================= LOADING VIDEO BUNNY NET + ANTI-SHARING PENGUNCI =================
+        async function loadBunnyVideos() {
+            try {
+                // 🔥 ANTI-SHARING: Ambil token sesi aktif perangkat dari browser
+                const token = sessionStorage.getItem('sessionToken'); 
+                
+                // Kirim data username & token ke API verifikasi D1 backend
+                const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
+                const videos = await response.json();
+                
+                // 🔥 KICK USER JIKA TOKEN DATABASE BERBEDA (LOGIN DI TEMPAT LAIN)
+                if (videos.error === "KICK_USER") {
+                    alert(videos.message);
+                    logout();
+                    return;
+                }
 
-        // JIKA TERDETEKSI LOGIN DI TEMPAT LAIN (DI-KICK OLEH SERVER)
-        if (videos.error === "KICK_USER") {
-            alert(videos.message);
-            logout(); // Otomatis log out pembajak
-            return;
+                const container = document.getElementById('videoList');
+                container.innerHTML = ''; 
+                
+                if (videos.error) throw new Error(videos.error);
+                if (videos[0] && videos[0].guid) playVideo(videos[0].guid);
+
+                videos.forEach(video => {
+                    if (!video.guid) return; 
+                    const menit = Math.floor((video.length || 0) / 60);
+                    const detik = (video.length || 0) % 60;
+                    const durasi = `${menit}:${detik < 10 ? '0' : ''}${detik}`;
+
+                    const card = document.createElement('div');
+                    card.className = 'video-card';
+                    card.onclick = () => {
+                        playVideo(video.guid);
+                        window.scrollTo({top: 0, behavior: 'smooth'});
+                    };
+                    
+                    const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
+
+                    card.innerHTML = `
+                        <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
+                        <div class="video-info">
+                            <p class="video-meta">⏱️ ${durasi}</p>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            } catch (error) {
+                document.getElementById('videoList').innerHTML = `<p style="color: #ff4d4d;">Error: ${error.message}</p>`;
+            }
         }
-
-        const container = document.getElementById('videoList');
-        container.innerHTML = ''; 
-
-        if (videos.error) throw new Error(videos.error);
-        if (videos[0] && videos[0].guid) playVideo(videos[0].guid);
-
-        videos.forEach(video => {
-            if (!video.guid) return; 
-            const menit = Math.floor((video.length || 0) / 60);
-            const detik = (video.length || 0) % 60;
-            const durasi = `${menit}:${detik < 10 ? '0' : ''}${detik}`;
-
-            const card = document.createElement('div');
-            card.className = 'video-card';
-            card.onclick = () => {
-                playVideo(video.guid);
-                window.scrollTo({top: 0, behavior: 'smooth'});
-            };
-
-            const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
-
-            card.innerHTML = `
-                <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
-                <div class="video-info">
-                    <p class="video-meta">⏱️ ${durasi}</p>
-                </div>
-            `;
-            container.appendChild(card);
-        });
-    } catch (error) {
-        document.getElementById('videoList').innerHTML = `<p style="color: #ff4d4d;">Error: ${error.message}</p>`;
-    }
-}
 
         function playVideo(videoId) {
             document.getElementById('playingTitle').innerText = "Selamat menonton dan siapkan tisu 🍿";
