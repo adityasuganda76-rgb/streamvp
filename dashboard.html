@@ -320,43 +320,53 @@
         }
 
         // ================= LOADING VIDEO BUNNY NET =================
-        async function loadBunnyVideos() {
-            try {
-                const response = await fetch('/api/get-videos');
-                const videos = await response.json();
-                const container = document.getElementById('videoList');
-                container.innerHTML = ''; 
-                
-                if (videos.error) throw new Error(videos.error);
-                if (videos[0] && videos[0].guid) playVideo(videos[0].guid);
+async function loadBunnyVideos() {
+    try {
+        const token = sessionStorage.getItem('sessionToken'); // Ambil token dari session
+        // Kirim token & user ke API untuk divalidasi anti-sharing
+        const response = await fetch(`/api/get-videos?user=${username}&token=${token}`);
+        const videos = await response.json();
 
-                videos.forEach(video => {
-                    if (!video.guid) return; 
-                    const menit = Math.floor((video.length || 0) / 60);
-                    const detik = (video.length || 0) % 60;
-                    const durasi = `${menit}:${detik < 10 ? '0' : ''}${detik}`;
-
-                    const card = document.createElement('div');
-                    card.className = 'video-card';
-                    card.onclick = () => {
-                        playVideo(video.guid);
-                        window.scrollTo({top: 0, behavior: 'smooth'});
-                    };
-                    
-                    const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
-
-                    card.innerHTML = `
-                        <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
-                        <div class="video-info">
-                            <p class="video-meta">⏱️ ${durasi}</p>
-                        </div>
-                    `;
-                    container.appendChild(card);
-                });
-            } catch (error) {
-                document.getElementById('videoList').innerHTML = `<p style="color: #ff4d4d;">Error: ${error.message}</p>`;
-            }
+        // JIKA TERDETEKSI LOGIN DI TEMPAT LAIN (DI-KICK OLEH SERVER)
+        if (videos.error === "KICK_USER") {
+            alert(videos.message);
+            logout(); // Otomatis log out pembajak
+            return;
         }
+
+        const container = document.getElementById('videoList');
+        container.innerHTML = ''; 
+
+        if (videos.error) throw new Error(videos.error);
+        if (videos[0] && videos[0].guid) playVideo(videos[0].guid);
+
+        videos.forEach(video => {
+            if (!video.guid) return; 
+            const menit = Math.floor((video.length || 0) / 60);
+            const detik = (video.length || 0) % 60;
+            const durasi = `${menit}:${detik < 10 ? '0' : ''}${detik}`;
+
+            const card = document.createElement('div');
+            card.className = 'video-card';
+            card.onclick = () => {
+                playVideo(video.guid);
+                window.scrollTo({top: 0, behavior: 'smooth'});
+            };
+
+            const thumbnailUrl = `https://vz-99c5be47-12d.b-cdn.net/${video.guid}/${video.thumbnailFileName}`;
+
+            card.innerHTML = `
+                <img class="video-thumbnail" src="${thumbnailUrl}" alt="Video" onerror="this.src='https://via.placeholder.com/320x180/222/fff?text=No+Thumbnail'">
+                <div class="video-info">
+                    <p class="video-meta">⏱️ ${durasi}</p>
+                </div>
+            `;
+            container.appendChild(card);
+        });
+    } catch (error) {
+        document.getElementById('videoList').innerHTML = `<p style="color: #ff4d4d;">Error: ${error.message}</p>`;
+    }
+}
 
         function playVideo(videoId) {
             document.getElementById('playingTitle').innerText = "Selamat menonton dan siapkan tisu 🍿";
